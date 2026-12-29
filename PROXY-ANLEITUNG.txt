@@ -1,0 +1,53 @@
+BaSorg TV - Eigenen Proxy einrichten (Cloudflare Worker, kostenlos)
+====================================================================
+
+Wann brauche ich das?
+----------------------
+Nur wenn dein Anbieter Browser-Zugriffe blockiert (CORS-Fehler in der App),
+z. B. bei Xtream Codes, oder wenn Streams nur als http vorliegen.
+Der Proxy holt dann die Playlist-/EPG-/API-Daten fuer die App.
+Optional koennen auch die Streams selbst ueber deinen Proxy laufen
+(Schalter "Streams ueber eigenen Proxy" in den Einstellungen,
+Standard aus). Das loest CORS und http-auf-https endgueltig.
+
+ACHTUNG DATENVOLUMEN: Mit Stream-Proxy laeuft der komplette Stream
+ueber deinen Cloudflare-Worker. Das zaehlt gegen dessen Limits
+(kostenloser Tarif: begrenzte Anfragen pro Tag; HLS erzeugt viele
+Segment-Anfragen, ein Film ist gross). Nur einschalten, wenn noetig,
+und dein eigenes Passwort (SECRET) setzen.
+
+Alternative ohne Proxy: In der Fehlermeldung der App die M3U-Datei ueber
+den Link in Safari herunterladen und als Datei importieren. Oder den
+Sender in Safari / VLC / Infuse oeffnen (Knoepfe in der Vorschau).
+
+WICHTIG: Keine fremden oeffentlichen Proxys fuer Zugangsdaten benutzen!
+Nur deinen eigenen, wie hier beschrieben. Deine Zugangsdaten gehen dann
+nur an deinen Anbieter und durch deinen eigenen Proxy.
+
+Schritt fuer Schritt
+--------------------
+1. Kostenloses Konto bei Cloudflare anlegen: https://dash.cloudflare.com/sign-up
+2. Links im Menue: Workers & Pages -> Create (Erstellen) ->
+   Create Worker (Worker erstellen), Namen vergeben, z. B. basorg-proxy.
+3. Auf Deploy (Bereitstellen) klicken, dann Edit code (Code bearbeiten).
+4. Den vorhandenen Beispiel-Code komplett loeschen und den Inhalt von
+   proxy-worker.js (liegt in diesem Paket) einfuegen.
+5. Optional, aber empfohlen: In der Zeile  const SECRET = "";
+   ein eigenes Passwort eintragen, z. B. const SECRET = "mein-passwort";
+6. Oben rechts Deploy (Bereitstellen) klicken.
+7. Die Adresse deines Workers kopieren, sie sieht so aus:
+   https://basorg-proxy.DEINNAME.workers.dev
+8. In BaSorg TV: Einstellungen -> Eigene Proxy-Adresse (optional):
+   ohne Passwort:  https://basorg-proxy.DEINNAME.workers.dev/?url=
+   mit Passwort:   https://basorg-proxy.DEINNAME.workers.dev/?key=mein-passwort
+   Dann Speichern tippen. Die Playlist wird neu geladen.
+9. Nur wenn Streams auch ueber den Proxy laufen sollen:
+   Einstellungen -> "Streams ueber eigenen Proxy" auf An stellen.
+   Standard ist Aus.
+
+Pruefen: Die Worker-Adresse im Browser oeffnen. Es muss erscheinen:
+"BaSorg TV Proxy laeuft ..." (bzw. Forbidden mit Passwort ohne key).
+
+Entfernen: In den Einstellungen die Proxy-Adresse loeschen, den
+Stream-Schalter auf Aus stellen und speichern.
+Die App verbindet sich dann wieder direkt.
